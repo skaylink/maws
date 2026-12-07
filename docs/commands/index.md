@@ -39,7 +39,7 @@ ECS management commands. Contains two resource groups:
 | Code    | Meaning                                                                                      |
 | ------- | -------------------------------------------------------------------------------------------- |
 | `0`     | Success                                                                                      |
-| `1`     | Deployment or task run could not be started, deployment failed, task run stopped without an exit code, or configuration/authentication error |
+| `1`     | Deployment or task run could not be started, deployment failed, task run failed to start, or configuration/authentication error |
 | `2`     | Invalid usage, e.g. missing argument or invalid option value                                 |
 | `78`    | A [deprecated command](deprecations.md) was called                                           |
 | `124`   | `--timeout` was reached before the deployment or task run finished                           |

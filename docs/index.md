@@ -19,7 +19,8 @@ maws
         ├── run              Run an ECS scheduled task or service task once
         ├── list             List the available ECS tasks
         └── runs             ECS task run commands
-            └── status       Wait for an ECS task run to finish and exit with its exit code
+            ├── status       Wait for an ECS task run to finish and exit with its exit code
+            └── logs         Print the logs of an ECS task run
 ```
 
 See [Commands](commands/index.md) for a description of every subcommand including examples.

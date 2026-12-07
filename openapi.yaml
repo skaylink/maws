@@ -216,17 +216,7 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  task_id:
-                    type: string
-                    title: Task Id
-                    description: The ID of the started ECS task
-                    example: 8f3c1a2b4d5e6f708192a3b4c5d6e7f8
-                type: object
-                required:
-                  - task_id
-                title: TaskRunResponse
-                description: ECS Task Run Response.
+                $ref: '#/components/schemas/TaskRunResponse'
         '401':
           description: Unauthorized
           content:
@@ -276,32 +266,100 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  status:
-                    type: string
-                    title: Status
-                    description: The last known status of the ECS task (e.g. PENDING,
-                      RUNNING, STOPPED)
-                    example: STOPPED
-                  exit_code:
-                    anyOf:
-                      - type: integer
-                      - type: 'null'
-                    title: Exit Code
-                    description: Null until every container of the task has exited.
-                      Then the first non-zero container exit code, otherwise 0.
-                    example: 0
-                type: object
-                required:
-                  - status
-                title: TaskRunStatusResponse
-                description: ECS Task Run Status Response.
+                $ref: '#/components/schemas/TaskRunStatusResponse'
         '401':
           description: Unauthorized
           content:
             application/json: {}
         '404':
           description: Not Found
+          content:
+            application/json: {}
+      security:
+        - ApiKeyAuth: []
+        - OAuth2ClientCredentials: []
+  /v1/tasks/{task}/runs/{id}/logs:
+    get:
+      tags:
+        - Tasks
+      summary: Get the logs of an ECS task run.
+      description: Get the logs of an ECS task run container (awslogs driver only),
+        oldest first. Pass the returned 'next_token' to get the following events.
+      operationId: get_task_run_logs
+      parameters:
+        - required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]+$
+            title: Task
+          name: task
+          in: path
+        - required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9-]+$
+            title: Id
+          name: id
+          in: path
+        - description: Container name, defaults to the first essential container with
+            awslogs
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                pattern: ^[a-zA-Z0-9_-]{1,255}$
+              - type: 'null'
+            title: Container
+            description: Container name, defaults to the first essential container
+              with awslogs
+          name: container
+          in: query
+        - description: '''next_token'' of the previous response'
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                maxLength: 512
+                minLength: 1
+              - type: 'null'
+            title: Next Token
+            description: '''next_token'' of the previous response'
+          name: next_token
+          in: query
+        - description: Maximum number of log events
+          required: false
+          schema:
+            type: integer
+            maximum: 10000.0
+            minimum: 1.0
+            title: Limit
+            description: Maximum number of log events
+            default: 1000
+          name: limit
+          in: query
+      responses:
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskRunLogsResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json: {}
+        '404':
+          description: Not Found
+          content:
+            application/json: {}
+        '417':
+          description: Expectation Failed
           content:
             application/json: {}
       security:
@@ -396,20 +454,7 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  access_token:
-                    type: string
-                    title: Access Token
-                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-                  expired_at:
-                    type: string
-                    title: Expired At
-                    example: '2026-03-24T12:54:13Z'
-                type: object
-                required:
-                  - access_token
-                  - expired_at
-                title: TokenResponse
+                $ref: '#/components/schemas/TokenResponse'
         '401':
           description: Unauthorized
           content:
@@ -489,6 +534,102 @@ components:
       description: 'ECS Task Deployment Request.
 
         Triggered by either scheduled or event pattern.'
+    TaskRunLogEvent:
+      properties:
+        timestamp:
+          type: integer
+          title: Timestamp
+          description: The time of the log event in milliseconds since epoch
+          example: 1765112400000
+        message:
+          type: string
+          title: Message
+          description: The log message
+          example: Running migrations ...
+      type: object
+      required:
+        - timestamp
+        - message
+      title: TaskRunLogEvent
+      description: ECS Task Run Log Event.
+    TaskRunLogsResponse:
+      properties:
+        container:
+          type: string
+          title: Container
+          description: The container the log events belong to
+          example: migrate
+        events:
+          items:
+            $ref: '#/components/schemas/TaskRunLogEvent'
+          type: array
+          title: Events
+          description: Log events in chronological order
+          default: []
+        next_token:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Next Token
+          description: Pass as 'next_token' to get the following events. It stays
+            the same when there are no new events yet, so it can be used to follow
+            the logs. Null while the log stream does not exist yet.
+          example: f/39350238470283716393457612438958304712
+      type: object
+      required:
+        - container
+      title: TaskRunLogsResponse
+      description: ECS Task Run Logs Response.
+    TaskRunResponse:
+      properties:
+        task_id:
+          type: string
+          title: Task Id
+          description: The ID of the started ECS task
+          example: 8f3c1a2b4d5e6f708192a3b4c5d6e7f8
+      type: object
+      required:
+        - task_id
+      title: TaskRunResponse
+      description: ECS Task Run Response.
+    TaskRunStatusResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          description: The last known status of the ECS task (e.g. PENDING, RUNNING,
+            STOPPED)
+          example: STOPPED
+        exit_code:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Exit Code
+          description: Null until every container of the task has exited. Then the
+            first non-zero container exit code, otherwise 0. Once the task is STOPPED,
+            containers without an exit code (e.g. the task failed to start) count
+            as -1, so it is never null.
+          example: 0
+        stop_code:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Stop Code
+          description: The ECS stop code of a stopped task (e.g. EssentialContainerExited,
+            TaskFailedToStart)
+          example: EssentialContainerExited
+        stopped_reason:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Stopped Reason
+          description: The reason the ECS task stopped
+          example: Essential container in task exited
+      type: object
+      required:
+        - status
+      title: TaskRunStatusResponse
+      description: ECS Task Run Status Response.
     TokenRequest:
       properties:
         client_id:
@@ -502,6 +643,21 @@ components:
         - client_id
         - client_secret
       title: TokenRequest
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expired_at:
+          type: string
+          title: Expired At
+          example: '2026-03-24T12:54:13Z'
+      type: object
+      required:
+        - access_token
+        - expired_at
+      title: TokenResponse
     ValidationError:
       properties:
         loc:
