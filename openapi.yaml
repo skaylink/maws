@@ -189,6 +189,124 @@ paths:
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
+  /v1/tasks/{task}/run:
+    post:
+      tags:
+        - Tasks
+      summary: Run an ECS scheduled task or service task once.
+      description: Run an ECS scheduled task or service task once.
+      operationId: post_task_run
+      parameters:
+        - required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]+$
+            title: Task
+          name: task
+          in: path
+      responses:
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                properties:
+                  task_id:
+                    type: string
+                    title: Task Id
+                    description: The ID of the started ECS task
+                    example: 8f3c1a2b4d5e6f708192a3b4c5d6e7f8
+                type: object
+                required:
+                  - task_id
+                title: TaskRunResponse
+                description: ECS Task Run Response.
+        '401':
+          description: Unauthorized
+          content:
+            application/json: {}
+        '404':
+          description: Not Found
+          content:
+            application/json: {}
+        '417':
+          description: Expectation Failed
+          content:
+            application/json: {}
+      security:
+        - ApiKeyAuth: []
+        - OAuth2ClientCredentials: []
+  /v1/tasks/{task}/runs/{id}:
+    get:
+      tags:
+        - Tasks
+      summary: Get the status of an ECS task run.
+      description: Get the status of an ECS task run.
+      operationId: get_task_run
+      parameters:
+        - required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]+$
+            title: Task
+          name: task
+          in: path
+        - required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9-]+$
+            title: Id
+          name: id
+          in: path
+      responses:
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                properties:
+                  status:
+                    type: string
+                    title: Status
+                    description: The last known status of the ECS task (e.g. PENDING,
+                      RUNNING, STOPPED)
+                    example: STOPPED
+                  exit_code:
+                    anyOf:
+                      - type: integer
+                      - type: 'null'
+                    title: Exit Code
+                    description: Null until every container of the task has exited.
+                      Then the first non-zero container exit code, otherwise 0.
+                    example: 0
+                type: object
+                required:
+                  - status
+                title: TaskRunStatusResponse
+                description: ECS Task Run Status Response.
+        '401':
+          description: Unauthorized
+          content:
+            application/json: {}
+        '404':
+          description: Not Found
+          content:
+            application/json: {}
+      security:
+        - ApiKeyAuth: []
+        - OAuth2ClientCredentials: []
   /v1/tasks:
     get:
       tags:

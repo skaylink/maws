@@ -12,7 +12,7 @@ Commands for long-running ECS services.
 
 Deploys a new container image to an ECS service. After the deployment has been started, `maws` automatically
 follows it like [`status`](#maws-ecs-services-status) does (polling every 5 seconds) and only returns once the
-deployment succeeded or failed.
+deployment succeeded, failed, or `--timeout` was reached.
 
 ```text
 maws ecs services deploy [OPTIONS] SERVICE_NAME IMAGE
@@ -33,6 +33,7 @@ maws ecs services deploy [OPTIONS] SERVICE_NAME IMAGE
 | `--secret-arns <arn>`   | –            | Secrets Manager secret ARN to attach to the service. Repeat the option to attach multiple secrets   |
 | `--desired-count <n>`   | unchanged    | Desired number of running tasks (`>= 0`). If omitted, the current desired count is kept             |
 | `--profile <name>`      | –            | Profile from `~/.skaylink/profile.toml`                                                             |
+| `--timeout <seconds>`   | –            | Stop waiting after this many seconds and exit with `124`. The deployment continues                  |
 
 ### Examples
 
@@ -77,10 +78,16 @@ Scale a service down to zero tasks:
 maws ecs services deploy my-service my-registry/my-app:1.2.3 --desired-count 0
 ```
 
+Give up waiting after 10 minutes:
+
+```bash
+maws ecs services deploy my-service my-registry/my-app:1.2.3 --timeout 600
+```
+
 ## maws ecs services status
 
 Polls the status of the current deployment of an ECS service and prints a dot for each check until the deployment is
-finished. Exits with `0` when the deployment succeeded and `1` when it failed.
+finished. Exits with `0` when the deployment succeeded, `1` when it failed and `124` when `--timeout` was reached.
 
 ```text
 maws ecs services status [OPTIONS] SERVICE_NAME
@@ -98,6 +105,7 @@ maws ecs services status [OPTIONS] SERVICE_NAME
 | ------------------- | ------- | ---------------------------------------- |
 | `--delay <seconds>` | `5`     | Seconds to wait between status checks    |
 | `--profile <name>`  | –       | Profile from `~/.skaylink/profile.toml`  |
+| `--timeout <seconds>` | –     | Stop waiting after this many seconds and exit with `124`. The deployment continues |
 
 ### Examples
 
@@ -123,6 +131,17 @@ Failed deployment:
 ```text
 Checking deployment status for service my-service...
 Deployment failed with status 417.
+```
+
+Timed out:
+
+```bash
+maws ecs services status my-service --timeout 60
+```
+
+```text
+Checking deployment status for service my-service............
+Timed out after 60 seconds. The deployment continues; check it with 'maws ecs services status my-service'.
 ```
 
 ## maws ecs services list

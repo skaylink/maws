@@ -1,7 +1,8 @@
 # maws
 
 `maws` is the Skaylink Managed AWS command line client. It talks to the Skaylink Managed AWS API to roll out new
-container images to ECS services and ECS scheduled tasks, and to watch those deployments until they finish.
+container images to ECS services and ECS scheduled tasks, to watch those deployments until they finish, and to run
+ECS tasks once (e.g. database migrations).
 
 ## Command overview
 
@@ -15,7 +16,10 @@ maws
     └── tasks                ECS task commands
         ├── deploy           Deploy a new image to an ECS scheduled task
         ├── status           Get the status of an ECS scheduled task deployment
-        └── list             List the available ECS tasks
+        ├── run              Run an ECS scheduled task or service task once
+        ├── list             List the available ECS tasks
+        └── runs             ECS task run commands
+            └── status       Wait for an ECS task run to finish and exit with its exit code
 ```
 
 See [Commands](commands/index.md) for a description of every subcommand including examples.

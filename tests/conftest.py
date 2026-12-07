@@ -25,7 +25,7 @@ def mock_response_failed(fake) -> callable:
     def make(error: str = fake.sentence()) -> Mock:
         response = Mock()
         response.status_code = HTTPStatus.EXPECTATION_FAILED
-        response.content = json.dumps({"error": error})
+        response.content = json.dumps({"statusCode": HTTPStatus.EXPECTATION_FAILED, "message": error})
         return response
 
     yield make

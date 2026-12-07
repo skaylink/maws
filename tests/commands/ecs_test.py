@@ -101,7 +101,7 @@ class TestDeployCommand:
 
         mock_response = Mock()
         mock_response.status_code = HTTPStatus.BAD_REQUEST
-        mock_response.content = f'{{"error": "{error_message}"}}'
+        mock_response.content = json.dumps({"statusCode": 400, "message": error_message})
         mock_patch_service.sync_detailed.return_value = mock_response
         mock_get_settings.return_value.api_client = Mock()
 
@@ -409,16 +409,13 @@ class TestServicesCommand:
 
         mock_response = Mock()
         mock_response.status_code = HTTPStatus.UNAUTHORIZED
-        mock_response.content = json.dumps({"error": error_message})
+        mock_response.content = json.dumps({"statusCode": 401, "message": error_message})
         mock_get_services.sync_detailed.return_value = mock_response
         mock_get_settings.return_value.api_client = Mock()
 
         result = list_services()
 
-        error_calls = [
-            call for call in mock_console.print.call_args_list if len(call[0]) > 0 and "[ERROR]" in str(call[0][0])
-        ]
-        assert len(error_calls) > 0, "Expected an error message to be printed"
+        mock_console.print.assert_any_call(f"[ERROR] {error_message}", style="red", new_line_start=True)
         assert isinstance(result, type(typer.Abort()))
 
     @patch("maws.commands.ecs.get_settings")
@@ -492,17 +489,28 @@ class TestTasksCommand:
 
         mock_response = Mock()
         mock_response.status_code = HTTPStatus.UNAUTHORIZED
-        mock_response.content = json.dumps({"error": error_message})
+        mock_response.content = json.dumps({"statusCode": 401, "message": error_message})
         mock_get_tasks.sync_detailed.return_value = mock_response
         mock_get_settings.return_value.api_client = Mock()
 
         result = list_tasks()
 
-        error_calls = [
-            call for call in mock_console.print.call_args_list if len(call[0]) > 0 and "[ERROR]" in str(call[0][0])
-        ]
-        assert len(error_calls) > 0, "Expected an error message to be printed"
+        mock_console.print.assert_any_call(f"[ERROR] {error_message}", style="red", new_line_start=True)
         assert isinstance(result, type(typer.Abort()))
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_tasks")
+    @patch("maws.commands.ecs.console")
+    def test_tasks_failure_without_json_body(self, mock_console, mock_get_tasks, mock_get_settings):
+        mock_get_tasks.sync_detailed.return_value = Mock(status_code=HTTPStatus.BAD_GATEWAY, content=b"")
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = list_tasks()
+
+        assert isinstance(result, type(typer.Abort()))
+        # an empty body must not hide the HTTP status behind a JSON decode error
+        printed = [str(c.args[0]) for c in mock_console.print.call_args_list if c.args]
+        assert f"Listing tasks failed with status {HTTPStatus.BAD_GATEWAY}" in printed
 
     @patch("maws.commands.ecs.get_settings")
     @patch("maws.commands.ecs.get_tasks")
@@ -705,7 +713,7 @@ class TestExitCodes:
     def test_deploy_request_rejected_exits_1(self, mock_patch_service, mock_get_settings, fake):
         mock_response = Mock()
         mock_response.status_code = HTTPStatus.BAD_REQUEST
-        mock_response.content = json.dumps({"error": fake.sentence()})
+        mock_response.content = json.dumps({"statusCode": 400, "message": fake.sentence()})
         mock_patch_service.sync_detailed.return_value = mock_response
         mock_get_settings.return_value.api_client = Mock()
 
@@ -823,7 +831,7 @@ class TestTaskDeployCommand:
         assert kwargs["body"].to_dict() == {"image": image, "schedule_expression": SCHEDULE, "force": False}
         assert kwargs["client"] is mock_get_settings.return_value.api_client
         mock_get_settings.assert_called_with(profile)
-        mock_task_status.assert_called_once_with(task_name=task_name, delay=5, profile=profile)
+        mock_task_status.assert_called_once_with(task_name=task_name, delay=5, profile=profile, timeout=None)
 
     @patch("maws.commands.ecs.get_settings")
     @patch("maws.commands.ecs.patch_task")
@@ -1063,3 +1071,313 @@ class TestDeprecatedDeployCommand:
     def test_old_deploy_hidden_from_help(self):
         result = CliRunner().invoke(app, ["--help"])
         assert "deploy" not in result.output
+
+
+RUN_ID = "8f3c1a2b4d5e6f708192a3b4c5d6e7f8"
+
+
+def _run_status(status, exit_code=None):
+    return Mock(status_code=HTTPStatus.OK, content=json.dumps({"status": status, "exit_code": exit_code}))
+
+
+def _plain(result):
+    # Strip ANSI styling: Typer forces Rich colors when GITHUB_ACTIONS is set.
+    return Text.from_ansi(result.output).plain
+
+
+class TestWatcherTimeout:
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_service")
+    def test_service_status_times_out_with_124(self, mock_get_service, mock_get_settings, mock_time, fake):
+        mock_get_service.sync_detailed.return_value = Mock(status_code=HTTPStatus.ACCEPTED)
+        mock_get_settings.return_value.api_client = Mock()
+        # deadline at 0 + 10; after the 1st check 10s remain, after the 2nd check the deadline has passed
+        mock_time.monotonic.side_effect = [0, 0, 11]
+        service_name = fake.word()
+
+        result = CliRunner().invoke(app, ["services", "status", service_name, "--timeout", "10"])
+
+        assert result.exit_code == 124
+        assert mock_get_service.sync_detailed.call_count == 2
+        mock_time.sleep.assert_called_once_with(5)
+        assert "Timed out after 10 seconds" in _plain(result)
+        assert f"maws ecs services status {service_name}" in _plain(result)
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task")
+    def test_task_status_never_sleeps_past_deadline(self, mock_get_task, mock_get_settings, mock_time, fake):
+        mock_get_task.sync_detailed.side_effect = [
+            Mock(status_code=HTTPStatus.ACCEPTED),
+            Mock(status_code=HTTPStatus.OK),
+        ]
+        mock_get_settings.return_value.api_client = Mock()
+        mock_time.monotonic.side_effect = [0, 8]
+
+        result = CliRunner().invoke(app, ["tasks", "status", fake.word(), "--timeout", "10", "--delay", "5"])
+
+        assert result.exit_code == 0
+        mock_time.sleep.assert_called_once_with(2)
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_service")
+    def test_status_without_timeout_waits_indefinitely(self, mock_get_service, mock_get_settings, mock_time, fake):
+        mock_get_service.sync_detailed.side_effect = [Mock(status_code=HTTPStatus.ACCEPTED)] * 3 + [
+            Mock(status_code=HTTPStatus.OK)
+        ]
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["services", "status", fake.word()])
+
+        assert result.exit_code == 0
+        mock_time.monotonic.assert_not_called()
+        assert mock_time.sleep.call_count == 3
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            ["services", "deploy", "svc", "img"],
+            ["tasks", "deploy", "task", "img"],
+        ],
+    )
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.patch_service")
+    @patch("maws.commands.ecs.patch_task")
+    @patch("maws.commands.ecs.get_service")
+    @patch("maws.commands.ecs.get_task")
+    def test_deploy_passes_timeout_to_watcher(
+        self, mock_get_task, mock_get_service, mock_patch_task, mock_patch_service, mock_get_settings, mock_time, args
+    ):
+        mock_patch_service.sync_detailed.return_value = Mock(status_code=HTTPStatus.CREATED)
+        mock_patch_task.sync_detailed.return_value = Mock(status_code=HTTPStatus.CREATED)
+        mock_get_service.sync_detailed.return_value = Mock(status_code=HTTPStatus.ACCEPTED)
+        mock_get_task.sync_detailed.return_value = Mock(status_code=HTTPStatus.ACCEPTED)
+        mock_get_settings.return_value.api_client = Mock()
+        mock_time.monotonic.side_effect = [0, 31]
+
+        result = CliRunner().invoke(app, [*args, "--timeout", "30"])
+
+        assert result.exit_code == 124
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            ["services", "status", "svc"],
+            ["services", "deploy", "svc", "img"],
+            ["tasks", "status", "task"],
+            ["tasks", "deploy", "task", "img"],
+            ["tasks", "run", "task"],
+            ["tasks", "runs", "status", "task", RUN_ID],
+        ],
+    )
+    @pytest.mark.parametrize("timeout", ["0", "-5", "abc"])
+    def test_invalid_timeout_rejected(self, args, timeout):
+        result = CliRunner().invoke(app, [*args, "--timeout", timeout])
+
+        assert result.exit_code == 2
+        assert "--timeout" in _plain(result)
+
+
+class TestTaskRunCommand:
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_no_wait_prints_only_run_id(self, mock_get_task_run, mock_post_task_run, mock_get_settings, fake):
+        mock_post_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.CREATED, content=json.dumps({"task_id": RUN_ID})
+        )
+        mock_get_settings.return_value.api_client = Mock()
+        task_name = fake.word()
+
+        result = CliRunner().invoke(app, ["tasks", "run", task_name, "--no-wait"])
+
+        assert result.exit_code == 0
+        assert result.stdout.strip() == RUN_ID
+        mock_post_task_run.sync_detailed.assert_called_once_with(
+            task=task_name, client=mock_get_settings.return_value.api_client
+        )
+        mock_get_task_run.sync_detailed.assert_not_called()
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_waits_until_stopped(self, mock_get_task_run, mock_post_task_run, mock_get_settings, mock_time, fake):
+        mock_post_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.CREATED, content=json.dumps({"task_id": RUN_ID})
+        )
+        mock_get_task_run.sync_detailed.side_effect = [
+            _run_status("PENDING"),
+            _run_status("RUNNING"),
+            _run_status("RUNNING"),
+            _run_status("STOPPED", 0),
+        ]
+        mock_get_settings.return_value.api_client = Mock()
+        task_name = fake.word()
+        profile = fake.word()
+
+        result = CliRunner().invoke(app, ["tasks", "run", task_name, "--profile", profile])
+
+        assert result.exit_code == 0
+        output = _plain(result)
+        assert RUN_ID in output
+        # each status transition is shown once, repeated statuses as dots
+        assert "PENDING RUNNING. STOPPED" in output
+        assert "Task run succeeded with exit code 0." in output
+        mock_get_task_run.sync_detailed.assert_called_with(
+            task=task_name, id=RUN_ID, client=mock_get_settings.return_value.api_client
+        )
+        assert mock_time.sleep.call_count == 3
+        mock_get_settings.assert_called_with(profile)
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_exits_with_task_exit_code(self, mock_get_task_run, mock_post_task_run, mock_get_settings, mock_time):
+        mock_post_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.CREATED, content=json.dumps({"task_id": RUN_ID})
+        )
+        mock_get_task_run.sync_detailed.return_value = _run_status("STOPPED", 3)
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "run", "migrate"])
+
+        assert result.exit_code == 3
+        assert "Task run failed with exit code 3." in _plain(result)
+
+    @pytest.mark.parametrize(
+        "message",
+        ["Task Not Found", "RESOURCE:CPU"],
+    )
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_start_failure_exits_1(self, mock_get_task_run, mock_post_task_run, mock_get_settings, message):
+        mock_post_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.NOT_FOUND, content=json.dumps({"statusCode": 404, "message": message})
+        )
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "run", "missing"])
+
+        assert result.exit_code == 1
+        assert f"[ERROR] {message}" in _plain(result)
+        mock_get_task_run.sync_detailed.assert_not_called()
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    def test_run_client_exception_exits_1(self, mock_post_task_run, mock_get_settings):
+        mock_post_task_run.sync_detailed.side_effect = Exception("boom")
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "run", "task"])
+
+        assert result.exit_code == 1
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.post_task_run")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_passes_timeout(self, mock_get_task_run, mock_post_task_run, mock_get_settings, mock_time):
+        mock_post_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.CREATED, content=json.dumps({"task_id": RUN_ID})
+        )
+        mock_get_task_run.sync_detailed.return_value = _run_status("RUNNING")
+        mock_get_settings.return_value.api_client = Mock()
+        mock_time.monotonic.side_effect = [0, 61]
+
+        result = CliRunner().invoke(app, ["tasks", "run", "task", "--timeout", "60"])
+
+        assert result.exit_code == 124
+        assert f"maws ecs tasks runs status task {RUN_ID}" in _plain(result)
+
+
+class TestTaskRunStatusCommand:
+
+    def test_runs_no_args_shows_help(self):
+        result = CliRunner().invoke(app, ["tasks", "runs"])
+        assert result.exit_code == 2
+        assert "status" in _plain(result)
+
+    @pytest.mark.parametrize(
+        ("exit_code", "expected"),
+        [(0, 0), (1, 1), (137, 137), (255, 255), (256, 1), (-1, 1)],
+    )
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_exit_code_is_propagated(self, mock_get_task_run, mock_get_settings, exit_code, expected):
+        mock_get_task_run.sync_detailed.return_value = _run_status("STOPPED", exit_code)
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID])
+
+        assert result.exit_code == expected
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_stopped_without_exit_code_exits_1(self, mock_get_task_run, mock_get_settings):
+        mock_get_task_run.sync_detailed.return_value = _run_status("STOPPED", None)
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID])
+
+        assert result.exit_code == 1
+        assert "stopped without an exit code" in _plain(result)
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_exit_code_before_stopped_keeps_polling(self, mock_get_task_run, mock_get_settings, mock_time):
+        """All containers may have exited while ECS still reports DEPROVISIONING; only STOPPED is final."""
+        mock_get_task_run.sync_detailed.side_effect = [
+            _run_status("DEPROVISIONING", 0),
+            _run_status("STOPPED", 0),
+        ]
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID, "--delay", "2"])
+
+        assert result.exit_code == 0
+        mock_time.sleep.assert_called_once_with(2)
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_run_not_found_exits_1(self, mock_get_task_run, mock_get_settings):
+        mock_get_task_run.sync_detailed.return_value = Mock(
+            status_code=HTTPStatus.NOT_FOUND, content=json.dumps({"statusCode": 404, "message": "Task Run Not Found"})
+        )
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID])
+
+        assert result.exit_code == 1
+        assert "[ERROR] Task Run Not Found" in _plain(result)
+
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_error_without_json_body_exits_1(self, mock_get_task_run, mock_get_settings):
+        mock_get_task_run.sync_detailed.return_value = Mock(status_code=HTTPStatus.UNAUTHORIZED, content=b"")
+        mock_get_settings.return_value.api_client = Mock()
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID])
+
+        assert result.exit_code == 1
+
+    @patch("maws.commands.ecs.time")
+    @patch("maws.commands.ecs.get_settings")
+    @patch("maws.commands.ecs.get_task_run")
+    def test_timeout_exits_124(self, mock_get_task_run, mock_get_settings, mock_time):
+        mock_get_task_run.sync_detailed.return_value = _run_status("RUNNING")
+        mock_get_settings.return_value.api_client = Mock()
+        mock_time.monotonic.side_effect = [0, 0, 20]
+
+        result = CliRunner().invoke(app, ["tasks", "runs", "status", "task", RUN_ID, "--timeout", "15"])
+
+        assert result.exit_code == 124
+        assert mock_get_task_run.sync_detailed.call_count == 2
