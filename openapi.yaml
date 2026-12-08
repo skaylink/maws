@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: ECS Service Deployment
-  version: 26.10.1
+  version: 26.12.1
 servers:
-  - url: ''
+  - url: ""
 paths:
   /v1/tasks/{task}:
     get:
@@ -20,28 +20,22 @@ paths:
           name: task
           in: path
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json: {}
-        '202':
+        "202":
           description: Accepted
-          content:
-            application/json: {}
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '404':
+        "404":
           description: Not Found
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -66,32 +60,24 @@ paths:
               $ref: '#/components/schemas/TaskDeploymentRequest'
         required: true
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json: {}
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '202':
+        "202":
           description: Accepted
-          content:
-            application/json: {}
-        '417':
+        "417":
           description: Expectation Failed
-          content:
-            application/json: {}
-        '201':
+        "201":
           description: Created
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -110,32 +96,24 @@ paths:
           name: service
           in: path
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json: {}
-        '202':
+        "202":
           description: Accepted
-          content:
-            application/json: {}
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '404':
+        "404":
           description: Not Found
-          content:
-            application/json: {}
-        '417':
+        "417":
           description: Expectation Failed
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -160,32 +138,24 @@ paths:
               $ref: '#/components/schemas/ServiceDeploymentRequest'
         required: true
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json: {}
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '202':
+        "202":
           description: Accepted
-          content:
-            application/json: {}
-        '417':
+        "417":
           description: Expectation Failed
-          content:
-            application/json: {}
-        '201':
+        "201":
           description: Created
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -205,30 +175,24 @@ paths:
           name: task
           in: path
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '201':
+        "201":
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskRunResponse'
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '404':
+        "404":
           description: Not Found
-          content:
-            application/json: {}
-        '417':
+        "417":
           description: Expectation Failed
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -255,26 +219,22 @@ paths:
           name: id
           in: path
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskRunStatusResponse'
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '404':
+        "404":
           description: Not Found
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -283,8 +243,7 @@ paths:
       tags:
         - Tasks
       summary: Get the logs of an ECS task run.
-      description: Get the logs of an ECS task run container (awslogs driver only),
-        oldest first. Pass the returned 'next_token' to get the following events.
+      description: Get the logs of an ECS task run container (awslogs driver only), oldest first. Pass the returned 'next_token' to get the following events.
       operationId: get_task_run_logs
       parameters:
         - required: true
@@ -301,17 +260,15 @@ paths:
             title: Id
           name: id
           in: path
-        - description: Container name, defaults to the first essential container with
-            awslogs
+        - description: Container name, defaults to the first essential container with awslogs
           required: false
           schema:
             anyOf:
               - type: string
                 pattern: ^[a-zA-Z0-9_-]{1,255}$
-              - type: 'null'
+              - type: "null"
             title: Container
-            description: Container name, defaults to the first essential container
-              with awslogs
+            description: Container name, defaults to the first essential container with awslogs
           name: container
           in: query
         - description: '''next_token'' of the previous response'
@@ -321,7 +278,7 @@ paths:
               - type: string
                 maxLength: 512
                 minLength: 1
-              - type: 'null'
+              - type: "null"
             title: Next Token
             description: '''next_token'' of the previous response'
           name: next_token
@@ -330,38 +287,32 @@ paths:
           required: false
           schema:
             type: integer
-            maximum: 10000.0
-            minimum: 1.0
+            maximum: 10000
+            minimum: 1
             title: Limit
             description: Maximum number of log events
             default: 1000
           name: limit
           in: query
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskRunLogsResponse'
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
-        '404':
+        "404":
           description: Not Found
-          content:
-            application/json: {}
-        '417':
+        "417":
           description: Expectation Failed
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -373,13 +324,13 @@ paths:
       description: Get available ECS tasks.
       operationId: get_tasks
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -390,10 +341,8 @@ paths:
                 example:
                   - task-a
                   - task-b
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -405,13 +354,13 @@ paths:
       description: Get available ECS services.
       operationId: get_services
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -422,10 +371,8 @@ paths:
                 example:
                   - service-a
                   - service-b
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
       security:
         - ApiKeyAuth: []
         - OAuth2ClientCredentials: []
@@ -443,22 +390,20 @@ paths:
               $ref: '#/components/schemas/TokenRequest'
         required: true
       responses:
-        '422':
+        "422":
           description: Validation Error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-        '201':
+        "201":
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
-        '401':
+        "401":
           description: Unauthorized
-          content:
-            application/json: {}
 components:
   schemas:
     HTTPValidationError:
@@ -480,7 +425,7 @@ components:
         force:
           anyOf:
             - type: boolean
-            - type: 'null'
+            - type: "null"
           title: Force
           description: Force deployment of same image
           default: false
@@ -490,15 +435,15 @@ components:
                 type: string
                 pattern: arn:aws:secretsmanager:[a-z0-9-]+:[0-9]+:secret:.*
               type: array
-            - type: 'null'
+            - type: "null"
           title: Secret Arns
           description: List of secret ARNs to attach to the service
           default: []
         desired_count:
           anyOf:
             - type: integer
-              minimum: 0.0
-            - type: 'null'
+              minimum: 0
+            - type: "null"
           title: Desired count
           description: The desired number of running tasks for the service
       type: object
@@ -516,7 +461,7 @@ components:
         force:
           anyOf:
             - type: boolean
-            - type: 'null'
+            - type: "null"
           title: Force
           description: Force deployment of same image
           default: false
@@ -524,16 +469,16 @@ components:
           anyOf:
             - type: string
               minLength: 1
-            - type: 'null'
+            - type: "null"
           title: Schedule expression
           description: The schedule expression for cron tasks
       type: object
       required:
         - image
       title: TaskDeploymentRequest
-      description: 'ECS Task Deployment Request.
-
-        Triggered by either scheduled or event pattern.'
+      description: |-
+        ECS Task Deployment Request.
+        Triggered by either scheduled or event pattern.
     TaskRunLogEvent:
       properties:
         timestamp:
@@ -569,11 +514,9 @@ components:
         next_token:
           anyOf:
             - type: string
-            - type: 'null'
+            - type: "null"
           title: Next Token
-          description: Pass as 'next_token' to get the following events. It stays
-            the same when there are no new events yet, so it can be used to follow
-            the logs. Null while the log stream does not exist yet.
+          description: Pass as 'next_token' to get the following events. It stays the same when there are no new events yet, so it can be used to follow the logs. Null while the log stream does not exist yet.
           example: f/39350238470283716393457612438958304712
       type: object
       required:
@@ -597,31 +540,26 @@ components:
         status:
           type: string
           title: Status
-          description: The last known status of the ECS task (e.g. PENDING, RUNNING,
-            STOPPED)
+          description: The last known status of the ECS task (e.g. PENDING, RUNNING, STOPPED)
           example: STOPPED
         exit_code:
           anyOf:
             - type: integer
-            - type: 'null'
+            - type: "null"
           title: Exit Code
-          description: Null until every container of the task has exited. Then the
-            first non-zero container exit code, otherwise 0. Once the task is STOPPED,
-            containers without an exit code (e.g. the task failed to start) count
-            as -1, so it is never null.
+          description: Null until every container of the task has exited. Then the first non-zero container exit code, otherwise 0. Once the task is STOPPED, containers without an exit code (e.g. the task failed to start) count as -1, so it is never null.
           example: 0
         stop_code:
           anyOf:
             - type: string
-            - type: 'null'
+            - type: "null"
           title: Stop Code
-          description: The ECS stop code of a stopped task (e.g. EssentialContainerExited,
-            TaskFailedToStart)
+          description: The ECS stop code of a stopped task (e.g. EssentialContainerExited, TaskFailedToStart)
           example: EssentialContainerExited
         stopped_reason:
           anyOf:
             - type: string
-            - type: 'null'
+            - type: "null"
           title: Stopped Reason
           description: The reason the ECS task stopped
           example: Essential container in task exited
@@ -652,7 +590,7 @@ components:
         expired_at:
           type: string
           title: Expired At
-          example: '2026-03-24T12:54:13Z'
+          example: "2026-03-24T12:54:13Z"
       type: object
       required:
         - access_token
@@ -673,7 +611,6 @@ components:
       type: object
       required:
         - loc
-        - msg
         - type
       title: ValidationError
     ResponseValidationError:
