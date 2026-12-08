@@ -1,7 +1,10 @@
 # CI/CD examples
 
 The `deploy` commands block until the deployment has finished and exit non-zero on failure, so they can be used
-directly as a pipeline step. Provide the credentials via environment variables from your CI secret store.
+directly as a pipeline step. The same applies to `maws ecs tasks run`, which prints the task's logs into the job log
+and exits with the exit code of the task.
+Use `--timeout` to keep a stuck deployment or task from blocking the pipeline. Provide the credentials via environment
+variables from your CI secret store.
 
 ## GitHub Actions
 
@@ -24,8 +27,10 @@ jobs:
         run: |
           sudo curl -Lo /usr/local/bin/maws https://github.com/skaylink/maws/releases/download/latest/maws_$(arch)
           sudo chmod +x /usr/local/bin/maws
+      - name: Run database migration
+        run: maws ecs tasks run db-migrate --timeout 900
       - name: Deploy service
-        run: maws ecs services deploy my-service "$IMAGE"
+        run: maws ecs services deploy my-service "$IMAGE" --timeout 1200
       - name: Deploy scheduled task
         run: maws ecs tasks deploy nightly-report "$IMAGE" --schedule-expression 'cron(0 3 * * ? *)'
 ```

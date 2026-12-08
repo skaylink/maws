@@ -24,19 +24,27 @@ The root command.
 ECS management commands. Contains two resource groups:
 
 - [`maws ecs services`](ecs-services.md) – long-running ECS services
-- [`maws ecs tasks`](ecs-tasks.md) – ECS scheduled tasks (triggered by a schedule or an event pattern)
+- [`maws ecs tasks`](ecs-tasks.md) – ECS scheduled tasks (triggered by a schedule or an event pattern) and one-off
+  task runs
 
-## Common option
+## Common options
 
 | Option              | Description                                                                       |
 | ------------------- | --------------------------------------------------------------------------------- |
 | `--profile <name>`  | Profile from `~/.skaylink/profile.toml`. Without it, environment variables are used. See [Configuration](../configuration.md). |
+| `--timeout <seconds>` | Accepted by every command that waits for something (`deploy`, `status`, `run`, `runs status`). Maximum number of seconds to wait (`>= 1`). Without it, `maws` waits indefinitely. On timeout `maws` exits with `124`; the deployment or task run itself is **not** cancelled and keeps going. |
 
 ## Exit codes
 
-| Code | Meaning                                                                                      |
-| ---- | -------------------------------------------------------------------------------------------- |
-| `0`  | Success                                                                                      |
-| `1`  | Deployment could not be started, deployment failed, or configuration/authentication error    |
-| `2`  | Invalid usage, e.g. missing argument or invalid option value                                 |
-| `78` | A [deprecated command](deprecations.md) was called                                           |
+| Code    | Meaning                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------- |
+| `0`     | Success                                                                                      |
+| `1`     | Deployment or task run could not be started, deployment failed, task run failed to start, or configuration/authentication error |
+| `2`     | Invalid usage, e.g. missing argument or invalid option value                                 |
+| `78`    | A [deprecated command](deprecations.md) was called                                           |
+| `124`   | `--timeout` was reached before the deployment or task run finished                           |
+| `1-255` | [`maws ecs tasks run`](ecs-tasks.md#maws-ecs-tasks-run) and [`runs status`](ecs-tasks.md#maws-ecs-tasks-runs-status): the exit code of the task's containers |
+
+!!! note
+    The task run commands pass the container's exit code through, so a task that itself exits with `1`, `2`, `78` or
+    `124` can't be told apart from the `maws` exit codes above by the exit code alone. The output tells them apart.
