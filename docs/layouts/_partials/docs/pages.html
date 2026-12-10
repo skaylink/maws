@@ -1,0 +1,16 @@
+{{- /*
+Returns all docs pages in navigation order (home, then top-level pages and sections by weight, each section
+followed by its children), the Hugo equivalent of the mkdocs `nav` setting.
+
+@example: {{ $pages := partial "docs/pages.html" . }}
+*/ -}}
+{{- $pages := slice site.Home -}}
+{{- range site.Home.Pages.ByWeight -}}
+	{{- $pages = $pages | append . -}}
+	{{- if .IsSection -}}
+		{{- range .Pages.ByWeight -}}
+			{{- $pages = $pages | append . -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- return $pages -}}

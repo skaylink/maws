@@ -1,0 +1,19 @@
+{{ define "main" }}
+
+<section class="home-hero" aria-labelledby="home-title">
+	<h1 id="home-title" class="home-hero__title">
+		{{ site.Title }}<span class="cursor" aria-hidden="true">_</span>
+	</h1>
+
+	<p class="home-hero__description">
+		{{ range site.Params.descriptionLines }}
+			<span>{{ . }}</span>
+		{{ else }}
+			{{ site.Params.description }}
+		{{ end }}
+	</p>
+</section>
+
+{{ partial "docs/layout.html" . }}
+
+{{ end }}

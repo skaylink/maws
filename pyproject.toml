@@ -36,10 +36,6 @@ build = [
   "nuitka==4.3",
   "zstandard>=0.25.0",
 ]
-docs = [
-  "mkdocs==1.6.1",
-  "mkdocs-terminal==4.8.0",
-]
 
 [tool.uv]
 default-groups = ["dev"]

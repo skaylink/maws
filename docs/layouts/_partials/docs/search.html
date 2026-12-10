@@ -1,0 +1,26 @@
+{{- /*
+Full text search powered by Pagefind (https://pagefind.app). The index is generated after the Hugo build by
+`pagefind --site public`, see the `docs:*` mise tasks. Without an index the search box stays empty.
+*/ -}}
+<search class="docs-search" aria-label="Search the documentation">
+	<div id="docs-search" class="docs-search__ui"></div>
+	<noscript><p class="docs-search__noscript">Search requires JavaScript.</p></noscript>
+</search>
+
+<link rel="stylesheet" href="{{ "pagefind/pagefind-ui.css" | relURL }}">
+<script src="{{ "pagefind/pagefind-ui.js" | relURL }}" defer></script>
+<script>
+	window.addEventListener("DOMContentLoaded", function () {
+		if (typeof PagefindUI === "undefined") return;
+		const ui = new PagefindUI({
+			element: "#docs-search",
+			showSubResults: true,
+			showImages: false,
+			resetStyles: false,
+			translations: { placeholder: "grep the docs ..." },
+		});
+		// allow linking to a search, e.g. /maws/?q=timeout
+		const query = new URLSearchParams(window.location.search).get("q");
+		if (query) ui.triggerSearch(query);
+	});
+</script>

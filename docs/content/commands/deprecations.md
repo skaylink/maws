@@ -1,4 +1,7 @@
-# Deprecations
+---
+title: "Deprecations"
+weight: 30
+---
 
 ## `maws ecs deploy` and `maws ecs status`
 

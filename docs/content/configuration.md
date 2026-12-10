@@ -1,4 +1,7 @@
-# Configuration
+---
+title: "Configuration"
+weight: 20
+---
 
 `maws` needs the API endpoint and credentials. They can be supplied either via a profile file or via environment
 variables.
@@ -15,8 +18,8 @@ variables.
 Use either `API_ACCESS_KEY` **or** `API_CLIENT_ID` + `API_CLIENT_SECRET`. With machine credentials `maws` first
 exchanges them for a bearer token at the `/token` endpoint.
 
-!!! note
-    If both a token and client credentials are configured, `maws` prints a warning and uses `API_ACCESS_KEY`.
+> [!NOTE]
+> If both a token and client credentials are configured, `maws` prints a warning and uses `API_ACCESS_KEY`.
 
 ## Profile file
 
@@ -43,8 +46,8 @@ When `--profile` is given, the values are taken from the profile only; environme
 If the file does not exist, `maws` prints an example configuration and exits with code `1`. If the profile does not
 exist, `maws` lists the available profiles and exits with code `1`.
 
-!!! warning
-    The profile file contains secrets. Restrict its permissions, e.g. `chmod 600 ~/.skaylink/profile.toml`.
+> [!WARNING]
+> The profile file contains secrets. Restrict its permissions, e.g. `chmod 600 ~/.skaylink/profile.toml`.
 
 ## Environment variables
 

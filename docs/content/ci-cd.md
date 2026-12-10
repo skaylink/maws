@@ -1,4 +1,7 @@
-# CI/CD examples
+---
+title: "CI/CD examples"
+weight: 40
+---
 
 The `deploy` commands block until the deployment has finished and exit non-zero on failure, so they can be used
 directly as a pipeline step. The same applies to `maws ecs tasks run`, which prints the task's logs into the job log

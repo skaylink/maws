@@ -3,6 +3,8 @@ python = "3.12"
 uv = "latest"
 pre-commit = "latest"
 nfpm = "latest"
+hugo = "0.172.0"
+"github:Pagefind/pagefind" = "1.6.0"
 
 [env]
 _.python.venv = { path = ".venv", create = true }
@@ -35,12 +37,23 @@ description = "Get test coverage report"
 run = "uv run coverage report"
 
 [tasks."docs:serve"]
-description = "Serve the mkdocs documentation locally with live reload"
-run = "uv run --group docs mkdocs serve"
+description = "Serve the Hugo documentation locally with live reload (search index built once at start)"
+dir = "docs"
+run = [
+  "git submodule update --init themes/rewired",
+  "hugo --gc --quiet",
+  "pagefind --site public --output-path static/pagefind",
+  "hugo server",
+]
 
 [tasks."docs:build"]
-description = "Build the mkdocs documentation into ./site"
-run = "uv run --group docs mkdocs build --strict"
+description = "Build the Hugo documentation incl. search index into ./docs/public"
+dir = "docs"
+run = [
+  "git submodule update --init themes/rewired",
+  "hugo --gc --minify --panicOnWarning",
+  "pagefind --site public",
+]
 
 [hooks]
 postinstall = ["mise pre-commit"]
