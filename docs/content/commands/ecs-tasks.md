@@ -1,4 +1,7 @@
-# maws ecs tasks
+---
+title: "maws ecs tasks"
+weight: 20
+---
 
 Commands for ECS scheduled tasks, i.e. tasks triggered by a schedule (cron/rate) or an event pattern, and for running
 ECS tasks once.
@@ -173,8 +176,8 @@ waits up to 6 seconds for the last lines, because CloudWatch receives them with 
   `[WARN] Logs are not available: ...` once and keeps waiting for the exit code; the result is not affected.
 - Use `--no-logs` to only wait for the exit code. The status is then shown as a single progress line.
 
-!!! warning
-    Task logs may contain sensitive data. They end up wherever the output of `maws` goes, e.g. in CI job logs.
+> [!WARNING]
+> Task logs may contain sensitive data. They end up wherever the output of `maws` goes, e.g. in CI job logs.
 
 ### Examples
 
@@ -276,10 +279,10 @@ Status: STOPPED
 Task run succeeded with exit code 0.
 ```
 
-!!! note
-    ECS only keeps stopped tasks for a limited time (usually about an hour). After that, or if the run belongs to a
-    different task, `maws` prints `[ERROR] Task Run Not Found` and exits with `1`. The logs stay available longer,
-    see [`runs logs`](#maws-ecs-tasks-runs-logs).
+> [!NOTE]
+> ECS only keeps stopped tasks for a limited time (usually about an hour). After that, or if the run belongs to a
+> different task, `maws` prints `[ERROR] Task Run Not Found` and exits with `1`. The logs stay available longer,
+> see [`runs logs`](#maws-ecs-tasks-runs-logs).
 
 ## maws ecs tasks runs logs
 

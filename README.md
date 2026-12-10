@@ -91,12 +91,14 @@ mise test
 
 #### Documentation
 
-The documentation in [`docs/`](docs/) is built with [MkDocs](https://www.mkdocs.org) and the
-[Terminal for MkDocs](https://github.com/ntno/mkdocs-terminal) theme.
+The documentation in [`docs/`](docs/) is built with [Hugo](https://gohugo.io), the
+[rewired](https://github.com/RigleGit/rewired) theme (git submodule in `docs/themes/rewired`) and
+[Pagefind](https://pagefind.app) for search. Content lives in `docs/content/`, site-specific layouts and CSS overrides
+in `docs/layouts/` and `docs/assets/`.
 
 ```bash
-mise docs:serve  # live preview on http://127.0.0.1:8000
-mise docs:build  # static site in ./site
+mise docs:serve  # live preview on http://localhost:1313/maws/
+mise docs:build  # static site incl. search index in ./docs/public
 ```
 
 <!-- links -->

@@ -1,0 +1,6 @@
+{{- /* Headings with a "#" permalink, like the mkdocs `toc.permalink` option. */ -}}
+<h{{ .Level }} id="{{ .Anchor }}" {{- with .Attributes.class }} class="{{ . }}" {{- end }}>
+	{{- .Text -}}
+	<a class="heading-anchor" data-pagefind-ignore href="#{{ .Anchor }}" aria-label="Permalink to this section">#</a>
+</h{{ .Level }}>
+{{- /**/ -}}

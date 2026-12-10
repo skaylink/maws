@@ -1,0 +1,3 @@
+[submodule "docs/themes/rewired"]
+	path = docs/themes/rewired
+	url = https://github.com/RigleGit/rewired.git

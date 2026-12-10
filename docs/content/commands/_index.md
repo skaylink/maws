@@ -1,4 +1,7 @@
-# Commands
+---
+title: "Commands"
+weight: 30
+---
 
 All commands follow the pattern `maws <group> <resource> <action> [ARGUMENTS] [OPTIONS]`. Running a command group
 without a subcommand prints its help, and every command accepts `--help`.
@@ -45,6 +48,6 @@ ECS management commands. Contains two resource groups:
 | `124`   | `--timeout` was reached before the deployment or task run finished                           |
 | `1-255` | [`maws ecs tasks run`](ecs-tasks.md#maws-ecs-tasks-run) and [`runs status`](ecs-tasks.md#maws-ecs-tasks-runs-status): the exit code of the task's containers |
 
-!!! note
-    The task run commands pass the container's exit code through, so a task that itself exits with `1`, `2`, `78` or
-    `124` can't be told apart from the `maws` exit codes above by the exit code alone. The output tells them apart.
+> [!NOTE]
+> The task run commands pass the container's exit code through, so a task that itself exits with `1`, `2`, `78` or
+> `124` can't be told apart from the `maws` exit codes above by the exit code alone. The output tells them apart.

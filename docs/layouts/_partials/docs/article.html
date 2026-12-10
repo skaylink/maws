@@ -1,0 +1,73 @@
+{{- /*
+Docs article: title, table of contents, content, edit link and previous/next navigation (mkdocs
+`footer.prev_next`). @context {page} the current page.
+*/ -}}
+{{- $pages := partial "docs/pages.html" . -}}
+{{- $prev := false -}}
+{{- $next := false -}}
+{{- range $i, $p := $pages -}}
+	{{- if eq $p $ -}}
+		{{- if gt $i 0 }}{{ $prev = index $pages (sub $i 1) }}{{ end -}}
+		{{- if lt (add $i 1) (len $pages) }}{{ $next = index $pages (add $i 1) }}{{ end -}}
+	{{- end -}}
+{{- end -}}
+
+<article
+	class="page docs-article"
+	data-pagefind-body
+	data-pagefind-meta="title:{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}"
+>
+	{{ if not .IsHome }}
+		<header class="page__header">
+			<h1 class="page__title">{{ .Title }}</h1>
+			{{ with .Description }}
+				<p class="page__description">{{ . }}</p>
+			{{ end }}
+		</header>
+	{{ end }}
+
+	{{ $toc := .TableOfContents }}
+	{{ if and site.Params.toc.enabled (gt (len .Fragments.Headings) 0) (in (string $toc) "<li") }}
+		<details class="page-toc" open data-pagefind-ignore="all">
+			<summary class="page-toc__title">{{ i18n "contents" }}</summary>
+			{{ $toc }}
+		</details>
+	{{ end }}
+
+	<div class="page__content">
+		{{ .Content }}
+	</div>
+
+	<footer class="page__footer docs-article__footer" data-pagefind-ignore="all">
+		{{ with and site.Params.editURL .File }}
+			<p class="docs-article__edit">
+				<a href="{{ site.Params.editURL }}{{ .Path }}" rel="noopener">
+					<i class="fa-solid fa-pen" aria-hidden="true"></i> edit this page
+				</a>
+			</p>
+		{{ end }}
+
+		{{ if or $prev $next }}
+			<nav class="docs-pager" aria-label="Previous and next page">
+				{{ with $prev }}
+					<a class="next-post docs-pager__link docs-pager__link--prev" href="{{ .RelPermalink }}" rel="prev">
+						<span class="next-post__left" aria-hidden="true">←</span>
+						<span class="next-post__content">
+							<span class="next-post__label">previous</span>
+							<span class="next-post__title">{{ if .IsHome }}Home{{ else }}{{ .LinkTitle }}{{ end }}</span>
+						</span>
+					</a>
+				{{ end }}
+				{{ with $next }}
+					<a class="next-post docs-pager__link docs-pager__link--next" href="{{ .RelPermalink }}" rel="next">
+						<span class="next-post__content">
+							<span class="next-post__label">next</span>
+							<span class="next-post__title">{{ .LinkTitle }}</span>
+						</span>
+						<span class="next-post__right" aria-hidden="true">→</span>
+					</a>
+				{{ end }}
+			</nav>
+		{{ end }}
+	</footer>
+</article>

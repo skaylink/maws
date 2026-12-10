@@ -1,0 +1,6 @@
+{{- /* Docs layout: search, navigation tree and article. @context {page} the current page. */ -}}
+{{ partial "docs/search.html" . }}
+<div class="docs-layout">
+	{{ partial "docs/sidebar.html" . }}
+	{{ partial "docs/article.html" . }}
+</div>

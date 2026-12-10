@@ -1,0 +1,21 @@
+{{- /*
+Renders GitHub-style alerts (`> [!NOTE]`, `> [!WARNING]`, ...) as admonitions, the Hugo equivalent of the mkdocs
+`admonition` extension. Plain blockquotes are rendered unchanged.
+*/ -}}
+{{- if eq .Type "alert" -}}
+	{{- $type := lower .AlertType -}}
+	<div class="admonition admonition--{{ $type }}" role="note">
+		<p class="admonition__title">
+			{{- with .AlertTitle -}}
+				{{ . }}
+			{{- else -}}
+				{{ $type | title }}
+			{{- end -}}
+		</p>
+		{{ .Text }}
+	</div>
+{{- else -}}
+	<blockquote>
+		{{ .Text }}
+	</blockquote>
+{{- end -}}

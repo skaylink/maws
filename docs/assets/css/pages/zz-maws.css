@@ -1,0 +1,318 @@
+/*
+ * maws docs additions on top of the rewired theme (sidebar layout, search, admonitions, heading anchors, pager).
+ *
+ * The theme is not patched: its head/css.html partial bundles every `css/pages/*.css` from Hugo's unified assets
+ * directory, so this project file is picked up next to the theme's own files. The `zz-` prefix sorts it after the
+ * theme's page styles, so rules of equal specificity here win.
+ */
+
+:root {
+  --content-width: 1180px;
+  --article-width: 880px;
+  --sidebar-width: 14rem;
+}
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.home-hero + .docs-layout {
+  margin-top: 2.5rem;
+}
+
+/* Sidebar */
+
+.docs-sidebar {
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding-right: 1rem;
+  border-right: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.docs-sidebar__title {
+  margin: 0 0 0.6rem;
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.docs-sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-sidebar__list--nested {
+  margin: 0.15rem 0 0.35rem 1.1rem;
+  padding-left: 0.6rem;
+  border-left: 1px dashed var(--line);
+}
+
+.docs-sidebar__item + .docs-sidebar__item {
+  margin-top: 0.2rem;
+}
+
+.docs-sidebar__link {
+  display: flex;
+  gap: 0.35rem;
+  color: var(--muted-soft);
+  line-height: 1.35;
+}
+
+.docs-sidebar__link:hover {
+  color: var(--pink);
+}
+
+.docs-sidebar__link.is-active {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.docs-sidebar__prompt {
+  flex: 0 0 0.7rem;
+  color: var(--cyan);
+}
+
+/* Article */
+
+.docs-article {
+  min-width: 0;
+}
+
+.page-toc summary {
+  cursor: pointer;
+}
+
+.page-toc[open] summary {
+  margin-bottom: 0.4rem;
+}
+
+.page__content h2:first-child {
+  margin-top: 0;
+}
+
+.heading-anchor {
+  margin-left: 0.45rem;
+  color: var(--muted) !important;
+  font-weight: 400 !important;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+h1:hover > .heading-anchor,
+h2:hover > .heading-anchor,
+h3:hover > .heading-anchor,
+h4:hover > .heading-anchor,
+.heading-anchor:focus {
+  opacity: 1;
+}
+
+.page__content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.page__content td code,
+.page__content th code {
+  white-space: nowrap;
+}
+
+.page__content .highlight pre {
+  background: rgba(17, 18, 26, 0.82) !important;
+}
+
+/* Wrap long lines in code blocks instead of showing a horizontal scrollbar */
+
+.page__content pre {
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.page__content pre code {
+  white-space: inherit;
+}
+
+/* Search (Pagefind default UI) */
+
+.docs-search {
+  display: block;
+  margin-bottom: 2rem;
+}
+
+/* pagefind declares its defaults on .pagefind-ui itself, so the variables have to be set there */
+.docs-search .pagefind-ui {
+  --pagefind-ui-scale: 0.8;
+  --pagefind-ui-primary: var(--pink);
+  --pagefind-ui-text: var(--text);
+  --pagefind-ui-background: var(--bg-deep);
+  --pagefind-ui-border: var(--line);
+  --pagefind-ui-tag: var(--bg-soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0;
+  --pagefind-ui-font: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#docs-search .pagefind-ui__search-input {
+  font-weight: 400;
+}
+
+#docs-search .pagefind-ui__search-input::placeholder {
+  color: var(--muted-soft);
+  opacity: 1;
+}
+
+.docs-search .pagefind-ui__drawer {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: rgba(16, 17, 26, 0.92);
+}
+
+/* `#docs-search` beats the scoped (.class.svelte-hash) selectors of pagefind-ui.css, which loads after this file */
+#docs-search .pagefind-ui__result-link {
+  color: var(--cyan);
+}
+
+#docs-search .pagefind-ui__result-link:hover,
+#docs-search .pagefind-ui__result-link:focus {
+  color: var(--pink);
+}
+
+#docs-search .pagefind-ui__search-input,
+#docs-search .pagefind-ui__search-clear,
+#docs-search .pagefind-ui__button {
+  color: var(--text);
+  font-family: var(--pagefind-ui-font);
+}
+
+#docs-search .pagefind-ui__search-clear {
+  border: 0;
+  color: var(--muted-soft);
+}
+
+.docs-search mark {
+  color: var(--bg-deep);
+  background: var(--yellow);
+}
+
+.docs-search__noscript {
+  margin: 0;
+  color: var(--muted-soft);
+  font-size: 0.85rem;
+}
+
+/* Admonitions (GitHub alert syntax) */
+
+.admonition {
+  --admonition-color: var(--cyan);
+
+  margin: 1rem 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--admonition-color);
+  background: rgba(40, 42, 54, 0.35);
+}
+
+.admonition--tip {
+  --admonition-color: var(--green);
+}
+
+.admonition--important {
+  --admonition-color: var(--purple);
+}
+
+.admonition--warning {
+  --admonition-color: var(--orange);
+}
+
+.admonition--caution {
+  --admonition-color: var(--red);
+}
+
+.page__content .admonition__title {
+  margin: 0 0 0.2rem;
+  color: var(--admonition-color);
+  font-weight: 700;
+}
+
+.page__content .admonition__title::before {
+  content: "!! ";
+}
+
+.page__content .admonition p:last-child {
+  margin-bottom: 0;
+}
+
+/* Edit link and previous/next pager */
+
+.docs-article__footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.docs-article__edit {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+}
+
+.docs-article__edit a {
+  color: var(--muted-soft);
+}
+
+.docs-article__edit a:hover {
+  color: var(--pink);
+}
+
+.docs-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.docs-pager__link {
+  margin-top: 0;
+}
+
+.docs-pager__link--prev {
+  grid-template-columns: auto 1fr;
+}
+
+.docs-pager__link--next {
+  grid-column: 2;
+  grid-template-columns: 1fr auto;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .docs-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .docs-sidebar {
+    position: static;
+    max-height: none;
+    padding: 0 0 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  .docs-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .docs-pager__link--next {
+    grid-column: 1;
+  }
+}

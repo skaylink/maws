@@ -1,4 +1,7 @@
-# maws
+---
+title: "maws"
+weight: 0
+---
 
 `maws` is the Skaylink Managed AWS command line client. It talks to the Skaylink Managed AWS API to roll out new
 container images to ECS services and ECS scheduled tasks, to watch those deployments until they finish, and to run
@@ -23,7 +26,7 @@ maws
             └── logs         Print the logs of an ECS task run
 ```
 
-See [Commands](commands/index.md) for a description of every subcommand including examples.
+See [Commands](commands/_index.md) for a description of every subcommand including examples.
 
 ## Quick start
 

@@ -1,0 +1,82 @@
+baseURL = "https://skaylink.github.io/maws/"
+title = "maws"
+theme = "rewired"
+copyright = "Copyright Skaylink GmbH"
+
+defaultContentLanguage = "en"
+
+# docs site: no blog taxonomies or feeds
+disableKinds = ["taxonomy", "term", "rss"]
+
+# broken internal Markdown links fail the build, see layouts/_markup/render-link.html
+refLinksErrorLevel = "ERROR"
+
+[languages.en]
+  label = "English"
+  locale = "en-US"
+  weight = 1
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.extensions]
+      definitionList = true
+      table = true
+    [markup.goldmark.parser]
+      autoHeadingIDType = "github"
+      [markup.goldmark.parser.attribute]
+        block = true
+        title = true
+  [markup.highlight]
+    noClasses = true
+    style = "dracula"
+  # page table of contents: one entry per command / top-level topic
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 2
+    ordered = false
+
+[params]
+  description = "Skaylink Managed AWS command line client"
+  author = "Skaylink"
+  editURL = "https://github.com/skaylink/maws/edit/main/docs/content/"
+  descriptionLines = [
+    "Skaylink Managed AWS command line client.",
+    "Deploy ECS services and scheduled tasks, run one-off tasks.",
+  ]
+
+  [params.toc]
+    enabled = true
+
+  [params.footer]
+    text = 'Copyright Skaylink GmbH // [skaylink/maws](https://github.com/skaylink/maws) // made with [Hugo](https://gohugo.io/) and [rewired](https://github.com/RigleGit/rewired)'
+    prompt = "user@maws:~$"
+
+[[menus.main]]
+  name = "home"
+  pageRef = "/"
+  weight = 10
+
+[[menus.main]]
+  name = "installation"
+  pageRef = "/installation"
+  weight = 20
+
+[[menus.main]]
+  name = "configuration"
+  pageRef = "/configuration"
+  weight = 30
+
+[[menus.main]]
+  name = "commands"
+  pageRef = "/commands"
+  weight = 40
+
+[[menus.main]]
+  name = "ci-cd"
+  pageRef = "/ci-cd"
+  weight = 50
+
+[[menus.main]]
+  name = "github"
+  url = "https://github.com/skaylink/maws"
+  weight = 60

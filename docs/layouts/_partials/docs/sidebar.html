@@ -1,0 +1,36 @@
+{{- /* Docs navigation tree. @context {page} the current page. */ -}}
+{{- $current := . -}}
+<nav class="docs-sidebar" aria-label="Documentation">
+	<p class="docs-sidebar__title">~/docs</p>
+	<ul class="docs-sidebar__list">
+		{{- template "docs-sidebar-item" (dict "page" site.Home "current" $current "label" "Home") -}}
+		{{- range site.Home.Pages.ByWeight -}}
+			{{- template "docs-sidebar-item" (dict "page" . "current" $current) -}}
+		{{- end -}}
+	</ul>
+</nav>
+
+{{- define "docs-sidebar-item" -}}
+	{{- $page := .page -}}
+	{{- $current := .current -}}
+	{{- $isCurrent := eq $page $current -}}
+	{{- $isOpen := and $page.IsSection (or $isCurrent ($current.IsDescendant $page)) -}}
+	<li class="docs-sidebar__item {{ if $isOpen }}is-open{{ end }}">
+		<a
+			class="docs-sidebar__link {{ if $isCurrent }}is-active{{ end }}"
+			href="{{ $page.RelPermalink }}"
+			{{ if $isCurrent }}aria-current="page"{{ end }}
+		>
+			<span class="docs-sidebar__prompt" aria-hidden="true">{{ if $isCurrent }}&gt;{{ else }}&nbsp;{{ end }}</span>
+			{{- .label | default $page.LinkTitle -}}
+			{{- if $page.IsSection }}/{{ end -}}
+		</a>
+		{{- if $page.IsSection -}}
+			<ul class="docs-sidebar__list docs-sidebar__list--nested">
+				{{- range $page.Pages.ByWeight -}}
+					{{- template "docs-sidebar-item" (dict "page" . "current" $current) -}}
+				{{- end -}}
+			</ul>
+		{{- end -}}
+	</li>
+{{- end -}}

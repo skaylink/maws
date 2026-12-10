@@ -8,9 +8,12 @@ __pycache__
 .pre-commit-trivy-cache
 .venv
 dist
-site
 src/maws/clients
 nuitka-crash-report.xml
 *.deb
 *.rpm
 *.exe
+docs/public
+docs/resources/_gen
+docs/.hugo_build.lock
+docs/static/pagefind

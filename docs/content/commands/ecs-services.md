@@ -1,4 +1,7 @@
-# maws ecs services
+---
+title: "maws ecs services"
+weight: 10
+---
 
 Commands for long-running ECS services.
 
@@ -63,8 +66,8 @@ maws ecs services deploy my-service my-registry/my-app:1.2.3 \
   --secret-arns arn:aws:secretsmanager:eu-central-1:123456789012:secret:my-app/api-key-GhIjKl
 ```
 
-!!! note
-    Secret ARNs must match `arn:aws:secretsmanager:<region>:<account-id>:secret:<name>`.
+> [!NOTE]
+> Secret ARNs must match `arn:aws:secretsmanager:<region>:<account-id>:secret:<name>`.
 
 Scale the service while deploying:
 
